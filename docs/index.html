@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The browser itself refuses to connect anywhere else, so what the microphone hears cannot leave this device. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>dronehear: listens for drones</title>
+<meta name="description" content="Turns a phone or laptop into a listener that warns you when it hears a drone. Nothing is recorded or sent.">
+<meta property="og:title" content="A phone that listens for drones">
+<meta property="og:description" content="Warns you when it hears a drone nearby. Runs in the browser. Nothing is recorded or sent.">
+<meta property="og:image" content="https://said-17x.github.io/dronehear/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101312">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="now" data-state="off">
+    <h1>dronehear</h1>
+    <p id="state" role="status">Not listening</p>
+    <p id="detail">Press Listen and leave this page open.</p>
+    <div class="row">
+      <button type="button" id="listen" class="main">Listen</button>
+      <button type="button" id="learn" disabled>Learn this place</button>
+    </div>
+  </section>
+
+  <figure>
+    <canvas id="picture" width="900" height="260" role="img" aria-label="The last seconds of sound. A drone shows as evenly spaced level lines."></canvas>
+    <figcaption>Newest sound on the right, low notes at the bottom. A drone draws evenly spaced level lines.</figcaption>
+  </figure>
+
+  <section id="heard" hidden>
+    <h2>Heard</h2>
+    <ol id="log"></ol>
+  </section>
+
+  <section>
+    <h2>Settings</h2>
+    <div class="setting"><label for="care">Sensitivity</label>
+      <select id="care"><option value="0.75">Low, fewer false alarms</option><option value="0.6" selected>Normal</option><option value="0.52">High, hears further</option></select></div>
+    <label class="setting"><span>Beep when a drone is heard</span><input type="checkbox" id="beep" checked></label>
+    <label class="setting"><span>Vibrate, on phones that can</span><input type="checkbox" id="shake" checked></label>
+    <div class="setting"><span>Check a recording</span><button type="button" id="pick">Choose a file</button><input type="file" id="file" accept="audio/*,video/*" hidden></div>
+    <p id="result" role="status"></p>
+  </section>
+
+  <section>
+    <h2>What to expect</h2>
+    <ul>
+      <li>It has been tested with calculated drone sounds, not yet with enough real drones. Try it with one you know before you rely on it.</li>
+      <li>A phone hears a small drone from perhaps 50 to 150 metres in a quiet place, and much less in wind or traffic.</li>
+      <li>It cannot tell whose drone it is, or where it is.</li>
+      <li>Gliders and fixed-wing drones with quiet motors will be missed. A hair dryer or a small fan may set it off. "Learn this place" silences sounds that are always there.</li>
+      <li>Silence does not mean there is no drone.</li>
+    </ul>
+  </section>
+  <footer><a href="https://github.com/said-17x/dronehear">Code and how it works</a></footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

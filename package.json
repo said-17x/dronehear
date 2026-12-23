@@ -1,0 +1,16 @@
+{
+  "name": "dronehear",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turns a phone or laptop into a listener that warns you when it hears a drone. Runs in the browser, records nothing.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node test/serve.mjs",
+    "test": "node --test \"test/*.test.js\"",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
