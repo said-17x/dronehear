@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { DroneListener, look } from '../docs/detect.js';
 import { drones, others, mix, level, quietPlace, dice } from './sounds.js';
 
@@ -67,3 +68,15 @@ test('silence is fine, and one look is quick enough for a slow phone', () => {
   assert.ok(each < 40, `${each.toFixed(1)} ms`); // a look happens every 170 ms
   console.log(`one look takes ${each.toFixed(1)} ms`);
 });
+
+/** Reads one of our own clips: 16-bit mono at 16 kHz after a 44-byte header. */
+function clip(name) {
+  const b = readFileSync(new URL(`real/${name}.wav`, import.meta.url)), at = b.indexOf('data') + 8;
+  return Float32Array.from({ length: (b.length - at) >> 1 }, (_, i) => b.readInt16LE(at + i * 2) / 32768);
+}
+for (const name of ['mini-4-pro-23-to-37-m', 'mavic-pro-5-to-51-m', 'racing-4-inch']) test(`hears a real drone: ${name}`, () => {
+  const got = listen(clip(name), 16000);
+  assert.ok(got.alarms >= 1);
+  assert.ok(got.first < 7, `took ${got.first} s`);
+});
+for (const name of ['no-drone-countryside', 'no-drone-same-field']) test(`stays quiet in a real place: ${name}`, () => assert.equal(listen(clip(name), 16000).alarms, 0));

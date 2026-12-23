@@ -140,22 +140,28 @@ export function look(all, rate, usual = null) {
 export const LIMIT = 0.6;
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
+// Set by measuring real recordings, see the README
+export const RULES = { strong: 2.2, share: 0.4, engine: 0.75, steady: 0.5, glide: 0.35, sharp: 0.05, pulse: 2.5 };
+
 /** Judges the last few seconds. Gives 0 to 1. */
 export function judge(looks) {
   if (looks.length < MEMORY / 2) return { score: 0, pitch: 0, why: 'warming up' };
-  const strong = looks.filter((l) => l.strength > 2.2 && l.seen >= 3), pitch = strong.length ? middle(strong.map((l) => l.pitch)) : 0;
-  if (strong.length < looks.length * 0.6) return { score: (strong.length / looks.length) * 0.5, pitch, why: 'no steady hum' };
+  const strong = looks.filter((l) => l.strength > RULES.strong && l.seen >= 3), pitch = strong.length ? middle(strong.map((l) => l.pitch)) : 0;
+  if (strong.length < looks.length * RULES.share) return { score: (strong.length / looks.length) * 0.5, pitch, why: 'no steady hum' };
+  if (strong.filter((l) => l.engine > RULES.engine).length > strong.length / 2) return { score: 0.3, pitch, why: 'deeper, like an engine' };
   const same = strong.filter((l) => { const r = l.pitch / pitch; return Math.abs(r - 1) < 0.09 || Math.abs(r - 2) < 0.1 || Math.abs(r - 0.5) < 0.04; });
-  const steady = same.length / looks.length;
-  const strength = middle(same.map((l) => l.strength));
-  if (strong.filter((l) => l.engine > 0.55).length > strong.length / 2) return { score: 0.3, pitch, why: 'deeper, like an engine' };
-  if (steady < 0.62) return { score: 0.4 * steady, pitch, why: 'pitch jumps around, like a voice or music' };
+  // A drone being thrown around changes pitch, but it slides there. Count how often the pitch carries on from one look to the next.
+  let slides = 0;
+  for (let i = 1; i < looks.length; i++) { const [a, b] = [looks[i - 1], looks[i]]; if (a.strength > RULES.strong && b.strength > RULES.strong && Math.abs(b.pitch / a.pitch - 1) < 0.05) slides++; }
+  const steady = same.length / looks.length, sliding = slides / (looks.length - 1), sure = Math.max(steady - RULES.steady, RULES.glide ? sliding - RULES.glide : -1);
+  if (sure < 0) return { score: 0.4 * steady, pitch, why: 'pitch jumps around, like a voice or music' };
   const blurred = blur(same, pitch);
-  if (blurred < SHARP) return { score: 0.35, pitch, blurred, why: 'thin tones, like music or mains hum' };
+  if (blurred < RULES.sharp) return { score: 0.35, pitch, blurred, why: 'thin tones, like music or mains hum' };
   let pulse = 0;
   for (let i = 1; i < looks.length; i++) pulse += Math.abs(looks[i].band - looks[i - 1].band) / (looks.length - 1);
-  if (pulse > 1.6) return { score: 0.3, pitch, blurred, pulse, why: 'loud and soft in turns, like music' };
-  return { score: Math.min(1, 0.5 + (steady - 0.62) * 0.7 + Math.min(0.35, (strength - 2.2) * 0.05)), pitch, why: 'steady propeller hum', strength, steady, blurred, pulse };
+  if (pulse > RULES.pulse) return { score: 0.3, pitch, blurred, pulse, why: 'loud and soft in turns, like music' };
+  const strength = middle(same.map((l) => l.strength));
+  return { score: Math.min(1, 0.6 + sure * 0.6 + Math.min(0.35, (strength - RULES.strong) * 0.05)), pitch, why: 'steady propeller hum', strength, steady, blurred, pulse };
 }
 
 export class DroneListener {

@@ -1,5 +1,5 @@
 // Keeps the page on this device, so that it opens without internet.
-const CACHE = 'dronehear-1';
+const CACHE = 'dronehear-2';
 const FILES = ['./', 'app.js', 'detect.js', 'worker.js', 'microphone.js', 'style.css', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (event) => event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
